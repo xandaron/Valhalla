@@ -817,7 +817,7 @@ write_readback :: proc(readback: Readback, file: ^os.File, encoded := true) -> E
 	written: i32
 	#partial switch readback.format {
 	case .R8G8B8A8_UNORM, .R8G8B8A8_SRGB:
-		written = stbi.write_png_to_func(write_to_sink, &sink, width, height, 4, raw_data(data), width * 4)
+		written = stbi.write_png_to_func(write_to_sink, &sink, width, height, 4, raw_data(data), c.ptrdiff_t(width * 4))
 	case .B8G8R8A8_UNORM, .B8G8R8A8_SRGB:
 		swizzled := make([]u8, len(data), context.temp_allocator)
 		for index := 0; index < len(data); index += 4 {
@@ -826,7 +826,7 @@ write_readback :: proc(readback: Readback, file: ^os.File, encoded := true) -> E
 			swizzled[index + 2] = data[index + 0]
 			swizzled[index + 3] = data[index + 3]
 		}
-		written = stbi.write_png_to_func(write_to_sink, &sink, width, height, 4, raw_data(swizzled), width * 4)
+		written = stbi.write_png_to_func(write_to_sink, &sink, width, height, 4, raw_data(swizzled), c.ptrdiff_t(width * 4))
 	case .R32G32B32A32_SFLOAT:
 		written = stbi.write_hdr_to_func(write_to_sink, &sink, width, height, 4, ([^]f32)(raw_data(data)))
 	case:
